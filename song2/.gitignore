@@ -1,3 +1,4 @@
 .mora_cache/
 out/*.wav
 __pycache__/
+test_sing.wav

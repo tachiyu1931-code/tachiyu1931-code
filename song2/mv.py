@@ -117,12 +117,13 @@ ENERGY = {'intro': .6, 'verse1': .15, 'pre': .45, 'chorus1': .9, 'inter': .65, '
 
 import os, time
 PREV = [int(float(x) * FPS) for x in os.environ.get('PREVIEW', '').split(',') if x]
+F0, F1 = int(os.environ.get('F0', 0)), int(os.environ.get('F1', NF))
+SEGOUT = os.environ.get('SEGOUT', 'out/mv_video.mp4')
 ff = None if PREV else subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
-                       '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-i', 'out/song.mp3',
-                       '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p',
-                       '-c:a', 'aac', '-b:a', '256k', '-shortest', 'out/mv.mp4'], stdin=subprocess.PIPE)
+                       '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
+                       '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', SEGOUT], stdin=subprocess.PIPE)
 T0 = time.time()
-for fi in (PREV or range(NF)):
+for fi in (PREV or range(F0, F1)):
     t = fi / FPS
     sec = section_at(t); st = sec['style']
     en = ENERGY[st]
@@ -215,7 +216,7 @@ for fi in (PREV or range(NF)):
     if t > DUR - 14:
         a = min(1, (t - (DUR - 14)) / 2) * min(1, max(0, (DUR - t) / 1.5))
         paste_center(img, text_img(TITLE, 84), W / 2, H * .36, a)
-        paste_center(img, text_img('すべての、何かを動かしている人へ。', 34, SERIF, glow=(255, 200, 140)), W / 2, H * .52, a)
+        paste_center(img, text_img('幕の裏側にいる、すべての人へ。', 34, SERIF, glow=(255, 200, 140)), W / 2, H * .52, a)
     # 入りと終わりのフェード
     fade = min(1, t / 1.0, max(0, (DUR - t) / 1.5))
     out = np.array(img)[..., :3]
@@ -223,6 +224,6 @@ for fi in (PREV or range(NF)):
     if PREV:
         Image.fromarray(out).save(f'/tmp/claude-0/mv_{t:.0f}.png'); continue
     ff.stdin.write(out.tobytes())
-    if fi % 900 == 0: print(f'{t:.0f}s / {DUR:.0f}s', flush=True)
+    if fi % 900 == 0: print(f'{t:.0f}s', flush=True)
 if ff: ff.stdin.close(); ff.wait()
 print('done', round(time.time() - T0, 1), 's')
