@@ -1,0 +1,3 @@
+.mora_cache/
+out/*.wav
+__pycache__/
