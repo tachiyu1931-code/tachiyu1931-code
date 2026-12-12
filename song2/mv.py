@@ -216,7 +216,7 @@ for fi in (PREV or range(F0, F1)):
     if t > DUR - 14:
         a = min(1, (t - (DUR - 14)) / 2) * min(1, max(0, (DUR - t) / 1.5))
         paste_center(img, text_img(TITLE, 84), W / 2, H * .36, a)
-        paste_center(img, text_img('幕の裏側にいる、すべての人へ。', 34, SERIF, glow=(255, 200, 140)), W / 2, H * .52, a)
+        paste_center(img, text_img('すべての、縁の下の力持ちへ。', 34, SERIF, glow=(255, 200, 140)), W / 2, H * .52, a)
     # 入りと終わりのフェード
     fade = min(1, t / 1.0, max(0, (DUR - t) / 1.5))
     out = np.array(img)[..., :3]
